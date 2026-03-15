@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Аналіз публічних даних та розвиток бізнесу — Садово-паркове господарство</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #FAFAFA;
+    --text: #1D1D1F;
+    --text-secondary: #6E6E73;
+    --accent: #2D6A4F;
+    --accent-light: #52B788;
+    --accent-bg: #D8F3DC;
+    --card-bg: #FFFFFF;
+    --border: #E8E8ED;
+    --gradient-start: #2D6A4F;
+    --gradient-end: #52B788;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .slide-container {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .slide {
+    width: 100vw;
+    height: 100vh;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 60px 120px;
+    position: absolute;
+    top: 0; left: 0;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  .slide.active {
+    display: flex;
+    opacity: 1;
+  }
+
+  /* Slide layouts */
+  .slide-title {
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+    color: #fff;
+  }
+
+  .slide-title h1 {
+    font-size: 3.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-align: center;
+    line-height: 1.15;
+    max-width: 900px;
+  }
+
+  .slide-title p {
+    font-size: 1.35rem;
+    font-weight: 300;
+    margin-top: 24px;
+    opacity: 0.85;
+    text-align: center;
+    max-width: 700px;
+  }
+
+  .slide-section {
+    background: linear-gradient(160deg, #F0FFF4 0%, #E8F5E9 100%);
+  }
+
+  .slide-section h2 {
+    font-size: 2.8rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-align: center;
+    letter-spacing: -0.02em;
+  }
+
+  .slide-section p.section-sub {
+    font-size: 1.2rem;
+    color: var(--text-secondary);
+    margin-top: 16px;
+    text-align: center;
+  }
+
+  .slide-content {
+    background: var(--bg);
+    align-items: flex-start;
+    padding: 80px 120px;
+  }
+
+  .slide-content h2 {
+    font-size: 2.2rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 32px;
+    letter-spacing: -0.01em;
+  }
+
+  .slide-content h3 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text);
+    margin: 20px 0 12px;
+  }
+
+  .slide-content p, .slide-content li {
+    font-size: 1.15rem;
+    line-height: 1.7;
+    color: var(--text-secondary);
+    max-width: 960px;
+  }
+
+  .slide-content ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .slide-content ul li {
+    padding: 10px 0 10px 32px;
+    position: relative;
+  }
+
+  .slide-content ul li::before {
+    content: '';
+    width: 8px; height: 8px;
+    background: var(--accent-light);
+    border-radius: 50%;
+    position: absolute;
+    left: 8px;
+    top: 18px;
+  }
+
+  /* Grid layouts */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    width: 100%;
+    max-width: 1100px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 32px;
+    width: 100%;
+    max-width: 1100px;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    width: 100%;
+    max-width: 1100px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 32px;
+    border: 1px solid var(--border);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+  }
+
+  .card h4 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .card p {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .card .icon {
+    font-size: 2rem;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  /* Stats */
+  .stat-number {
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: var(--accent);
+    display: block;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .stat-label {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+  }
+
+  /* Quote */
+  .quote-block {
+    border-left: 4px solid var(--accent-light);
+    padding: 24px 32px;
+    background: var(--card-bg);
+    border-radius: 0 12px 12px 0;
+    max-width: 800px;
+    margin: 24px 0;
+  }
+
+  .quote-block p {
+    font-style: italic;
+    font-size: 1.25rem;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .quote-block .author {
+    font-style: normal;
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin-top: 12px;
+  }
+
+  /* Table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+    max-width: 1000px;
+  }
+
+  th {
+    background: var(--accent);
+    color: #fff;
+    padding: 14px 20px;
+    text-align: left;
+    font-weight: 500;
+  }
+
+  th:first-child { border-radius: 10px 0 0 0; }
+  th:last-child { border-radius: 0 10px 0 0; }
+
+  td {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+  }
+
+  tr:hover td {
+    background: #F0FFF4;
+  }
+
+  /* Diagram / flow */
+  .flow-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .flow-step {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 28px;
+    text-align: center;
+    min-width: 140px;
+  }
+
+  .flow-step .step-num {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    line-height: 28px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .flow-step p { font-size: 0.9rem; color: var(--text); }
+
+  .flow-arrow {
+    font-size: 1.5rem;
+    color: var(--accent-light);
+  }
+
+  /* Badge */
+  .badge {
+    display: inline-block;
+    background: var(--accent-bg);
+    color: var(--accent);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 20px;
+  }
+
+  /* Navigation */
+  .nav {
+    position: fixed;
+    bottom: 32px;
+    right: 40px;
+    display: flex;
+    gap: 12px;
+    z-index: 100;
+  }
+
+  .nav button {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    width: 48px; height: 48px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, box-shadow 0.2s;
+    color: var(--text);
+  }
+
+  .nav button:hover {
+    background: var(--accent-bg);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  }
+
+  .slide-counter {
+    position: fixed;
+    bottom: 40px;
+    left: 40px;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    z-index: 100;
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+    transition: width 0.3s ease;
+    z-index: 100;
+  }
+
+  /* Highlight box */
+  .highlight-box {
+    background: linear-gradient(135deg, var(--accent), var(--accent-light));
+    color: #fff;
+    border-radius: 16px;
+    padding: 32px;
+    margin: 16px 0;
+    max-width: 900px;
+  }
+
+  .highlight-box h4 { color: #fff; margin-bottom: 10px; font-size: 1.2rem; }
+  .highlight-box p, .highlight-box li { color: rgba(255,255,255,0.9); }
+
+  /* Two-column text */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    width: 100%;
+    max-width: 1100px;
+  }
+
+  .col h3 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 16px 0;
+  }
+
+  .tag {
+    background: var(--accent-bg);
+    color: var(--accent);
+    padding: 8px 18px;
+    border-radius: 24px;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .checklist li::before {
+    content: '✓' !important;
+    background: none !important;
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 1rem;
+    top: 12px !important;
+    left: 4px !important;
+  }
+
+  .slide-white {
+    background: #fff;
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="slide-container" id="slideContainer">
+
+<!-- SLIDE 1: Title -->
+<div class="slide slide-title active" id="slide-1">
+  <h1>Аналіз публічних даних та розвиток бізнесу</h1>
+  <p>Курс для студентів садово-паркового господарства</p>
+</div>
+
+<!-- SLIDE 2: Зміст -->
+<div class="slide slide-content slide-white" id="slide-2">
+  <h2>Зміст курсу</h2>
+  <div class="grid-2">
+    <div class="card">
+      <span class="icon">01</span>
+      <h4>Публічні дані в Україні</h4>
+      <p>Джерела, реєстри, відкриті бази даних, портали</p>
+    </div>
+    <div class="card">
+      <span class="icon">02</span>
+      <h4>Аналіз конкурентів</h4>
+      <p>Методології, інструменти, практичні кейси</p>
+    </div>
+    <div class="card">
+      <span class="icon">03</span>
+      <h4>Пошук інформації</h4>
+      <p>Прийняття рішень на основі даних, виставки</p>
+    </div>
+    <div class="card">
+      <span class="icon">04</span>
+      <h4>Розвиток бізнесу</h4>
+      <p>Спільноти, партнерства, управління якістю</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3: Section 1 -->
+<div class="slide slide-section" id="slide-3">
+  <span class="badge">Розділ 1</span>
+  <h2>Публічні дані в Україні</h2>
+  <p class="section-sub">Відкриті реєстри та бази даних як інструмент аналізу</p>
+</div>
+
+<!-- SLIDE 4: Що таке відкриті дані -->
+<div class="slide slide-content" id="slide-4">
+  <h2>Що таке відкриті дані?</h2>
+  <div class="two-col">
+    <div class="col">
+      <h3>Визначення</h3>
+      <p>Відкриті дані — це публічна інформація у формі відкритих даних, що оприлюднюється в машинозчитуваному форматі, є доступною для вільного повторного використання.</p>
+      <div class="quote-block" style="margin-top: 24px;">
+        <p>«Дані — це нова нафта XXI століття»</p>
+        <div class="author">— Clive Humby</div>
+      </div>
+    </div>
+    <div class="col">
+      <h3>Ключові принципи</h3>
+      <ul>
+        <li>Повнота — всі дані мають бути відкриті</li>
+        <li>Первинність — дані у найбільш деталізованій формі</li>
+        <li>Своєчасність — доступність без затримок</li>
+        <li>Доступність — для максимальної кількості користувачів</li>
+        <li>Машинозчитуваність — автоматична обробка</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5: Портал відкритих даних -->
+<div class="slide slide-content slide-white" id="slide-5">
+  <h2>Портал відкритих даних України</h2>
+  <p style="margin-bottom: 24px;">Єдиний державний веб-портал відкритих даних — data.gov.ua</p>
+  <div class="grid-3">
+    <div class="card">
+      <span class="stat-number">50 000+</span>
+      <span class="stat-label">Наборів даних</span>
+    </div>
+    <div class="card">
+      <span class="stat-number">3 000+</span>
+      <span class="stat-label">Розпорядників інформації</span>
+    </div>
+    <div class="card">
+      <span class="stat-number">450+</span>
+      <span class="stat-label">API-інтерфейсів</span>
+    </div>
+  </div>
+  <div class="tag-list" style="margin-top: 32px;">
+    <span class="tag">CSV</span>
+    <span class="tag">JSON</span>
+    <span class="tag">XML</span>
+    <span class="tag">XLS</span>
+    <span class="tag">API</span>
+    <span class="tag">GeoJSON</span>
+  </div>
+</div>
+
+<!-- SLIDE 6: Ключові реєстри -->
+<div class="slide slide-content" id="slide-6">
+  <h2>Ключові публічні реєстри</h2>
+  <table>
+    <tr>
+      <th>Реєстр</th>
+      <th>Що містить</th>
+      <th>Для чого використовувати</th>
+    </tr>
+    <tr>
+      <td><strong>ЄДР (Єдиний державний реєстр)</strong></td>
+      <td>Юридичні особи, ФОП</td>
+      <td>Перевірка контрагентів, аналіз ринку</td>
+    </tr>
+    <tr>
+      <td><strong>YouControl / Opendatabot</strong></td>
+      <td>Комплексна аналітика компаній</td>
+      <td>Фінансовий аналіз, зв'язки</td>
+    </tr>
+    <tr>
+      <td><strong>ProZorro</strong></td>
+      <td>Публічні закупівлі</td>
+      <td>Аналіз держзамовлень у галузі</td>
+    </tr>
+    <tr>
+      <td><strong>Земельний кадастр</strong></td>
+      <td>Земельні ділянки</td>
+      <td>Планування територій</td>
+    </tr>
+    <tr>
+      <td><strong>E-data</strong></td>
+      <td>Бюджетні витрати</td>
+      <td>Фінансування галузі</td>
+    </tr>
+  </table>
+</div>
+
+<!-- SLIDE 7: ProZorro для галузі -->
+<div class="slide slide-content slide-white" id="slide-7">
+  <h2>ProZorro: можливості для галузі</h2>
+  <div class="two-col">
+    <div class="col">
+      <h3>Що можна знайти</h3>
+      <ul>
+        <li>Закупівлі послуг з озеленення міст</li>
+        <li>Тендери на обслуговування парків</li>
+        <li>Замовлення на ландшафтне проєктування</li>
+        <li>Постачання рослинного матеріалу</li>
+        <li>Утримання зелених зон</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>Як аналізувати</h3>
+      <ul>
+        <li>Фільтрація за CPV-кодами (77300000 — послуги з садівництва)</li>
+        <li>Аналіз середніх цін на ринку</li>
+        <li>Визначення активних замовників</li>
+        <li>Моніторинг конкурентів-переможців</li>
+        <li>Динаміка обсягів закупівель по роках</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8: Земельний кадастр -->
+<div class="slide slide-content" id="slide-8">
+  <h2>Публічна кадастрова карта</h2>
+  <div class="grid-2">
+    <div>
+      <h3>Інструменти аналізу</h3>
+      <ul>
+        <li>Пошук земельних ділянок за кадастровим номером</li>
+        <li>Визначення цільового призначення</li>
+        <li>Аналіз форми власності</li>
+        <li>Перегляд обмежень та обтяжень</li>
+        <li>Нормативна грошова оцінка</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Практичне застосування</h3>
+      <ul>
+        <li>Планування розташування розсадників</li>
+        <li>Аналіз землі під парки та сквери</li>
+        <li>Оцінка придатності території для бізнесу</li>
+        <li>Визначення зон зелених насаджень</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9: Геопортали -->
+<div class="slide slide-content slide-white" id="slide-9">
+  <h2>Геопортали та картографічні дані</h2>
+  <div class="grid-3">
+    <div class="card">
+      <h4>Національна інфраструктура геоданих</h4>
+      <p>Геопросторові дані про природні ресурси, рослинний покрив, ґрунти</p>
+    </div>
+    <div class="card">
+      <h4>Моніторинг довкілля</h4>
+      <p>Дані про стан повітря, води, ґрунту — важливо для планування зелених зон</p>
+    </div>
+    <div class="card">
+      <h4>Лісовий кадастр</h4>
+      <p>Інформація про лісовий фонд, породний склад, вікова структура</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 10: Section 2 -->
+<div class="slide slide-section" id="slide-10">
+  <span class="badge">Розділ 2</span>
+  <h2>Аналіз конкурентів</h2>
+  <p class="section-sub">Методології та інструменти конкурентної розвідки</p>
+</div>
+
+<!-- SLIDE 11: Навіщо аналізувати конкурентів -->
+<div class="slide slide-content" id="slide-11">
+  <h2>Навіщо аналізувати конкурентів?</h2>
+  <div class="grid-4">
+    <div class="card">
+      <span class="icon">🎯</span>
+      <h4>Позиціонування</h4>
+      <p>Визначити своє місце на ринку та унікальну пропозицію</p>
+    </div>
+    <div class="card">
+      <span class="icon">💡</span>
+      <h4>Інновації</h4>
+      <p>Виявити тренди та нові підходи в галузі</p>
+    </div>
+    <div class="card">
+      <span class="icon">⚠️</span>
+      <h4>Загрози</h4>
+      <p>Передбачити ризики та дії конкурентів</p>
+    </div>
+    <div class="card">
+      <span class="icon">📈</span>
+      <h4>Зростання</h4>
+      <p>Знайти незаповнені ніші та можливості</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 12: Модель 5 сил Портера -->
+<div class="slide slide-content slide-white" id="slide-12">
+  <h2>Модель 5 сил Портера</h2>
+  <p style="margin-bottom: 32px;">Класичний фреймворк для аналізу конкурентного середовища</p>
+  <div class="grid-3" style="text-align: center;">
+    <div class="card">
+      <h4>Загроза нових гравців</h4>
+      <p>Бар'єри входу: ліцензії, капітал, досвід, репутація</p>
+    </div>
+    <div class="card" style="border: 2px solid var(--accent);">
+      <h4>Конкуренція в галузі</h4>
+      <p>Кількість компаній, цінова конкуренція, диференціація</p>
+    </div>
+    <div class="card">
+      <h4>Загроза замінників</h4>
+      <p>Штучні матеріали, DIY-рішення, самообслуговування</p>
+    </div>
+  </div>
+  <div class="grid-2" style="margin-top: 24px; max-width: 740px;">
+    <div class="card" style="text-align: center;">
+      <h4>Сила постачальників</h4>
+      <p>Розсадники, виробники добрив, техніки</p>
+    </div>
+    <div class="card" style="text-align: center;">
+      <h4>Сила покупців</h4>
+      <p>Муніципалітети, девелопери, приватні замовники</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 13: Типи конкурентів -->
+<div class="slide slide-content" id="slide-13">
+  <h2>Типи конкурентів у садово-парковій галузі</h2>
+  <div class="grid-2">
+    <div>
+      <h3>Прямі конкуренти</h3>
+      <ul>
+        <li>Компанії з ландшафтного дизайну та озеленення</li>
+        <li>Комунальні підприємства зеленого господарства</li>
+        <li>Розсадники декоративних рослин</li>
+        <li>Фірми з догляду за зеленими насадженнями</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Непрямі конкуренти</h3>
+      <ul>
+        <li>Будівельні компанії з відділами благоустрою</li>
+        <li>Архітектурні бюро (ландшафтне проєктування)</li>
+        <li>Інтернет-магазини рослин</li>
+        <li>Фрілансери та приватні садівники</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 14: Джерела інформації -->
+<div class="slide slide-content slide-white" id="slide-14">
+  <h2>Джерела інформації про конкурентів</h2>
+  <div class="grid-3">
+    <div class="card">
+      <h4>Офіційні джерела</h4>
+      <ul style="list-style: none; padding: 0; font-size: 0.9rem;">
+        <li>• ЄДР та YouControl</li>
+        <li>• ProZorro (тендери)</li>
+        <li>• Фінансова звітність</li>
+        <li>• Ліцензії, дозволи</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Цифрова присутність</h4>
+      <ul style="list-style: none; padding: 0; font-size: 0.9rem;">
+        <li>• Веб-сайти, SEO</li>
+        <li>• Соціальні мережі</li>
+        <li>• Відгуки клієнтів</li>
+        <li>• Портфоліо робіт</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Галузеві джерела</h4>
+      <ul style="list-style: none; padding: 0; font-size: 0.9rem;">
+        <li>• Виставки та конференції</li>
+        <li>• Галузеві асоціації</li>
+        <li>• Публікації та медіа</li>
+        <li>• Професійні спільноти</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 15: Benchmarking -->
+<div class="slide slide-content" id="slide-15">
+  <h2>Бенчмаркінг: порівняльний аналіз</h2>
+  <table>
+    <tr>
+      <th>Критерій</th>
+      <th>Наша компанія</th>
+      <th>Конкурент А</th>
+      <th>Конкурент Б</th>
+    </tr>
+    <tr>
+      <td>Спектр послуг</td>
+      <td>Широкий</td>
+      <td>Середній</td>
+      <td>Вузький</td>
+    </tr>
+    <tr>
+      <td>Цінова політика</td>
+      <td>Середній сегмент</td>
+      <td>Преміум</td>
+      <td>Бюджетний</td>
+    </tr>
+    <tr>
+      <td>Географія</td>
+      <td>Регіональна</td>
+      <td>Національна</td>
+      <td>Локальна</td>
+    </tr>
+    <tr>
+      <td>Онлайн-присутність</td>
+      <td>Сильна</td>
+      <td>Середня</td>
+      <td>Слабка</td>
+    </tr>
+    <tr>
+      <td>Інноваційність</td>
+      <td>Висока</td>
+      <td>Середня</td>
+      <td>Низька</td>
+    </tr>
+  </table>
+</div>
+
+<!-- SLIDE 16: Competitive Intelligence -->
+<div class="slide slide-content slide-white" id="slide-16">
+  <h2>Конкурентна розвідка: алгоритм</h2>
+  <div class="flow-row" style="margin-top: 32px;">
+    <div class="flow-step">
+      <div class="step-num">1</div>
+      <p>Ідентифікація<br>конкурентів</p>
+    </div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">
+      <div class="step-num">2</div>
+      <p>Збір<br>інформації</p>
+    </div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">
+      <div class="step-num">3</div>
+      <p>Аналіз<br>даних</p>
+    </div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">
+      <div class="step-num">4</div>
+      <p>Порівняння<br>та висновки</p>
+    </div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">
+      <div class="step-num">5</div>
+      <p>Стратегічні<br>рішення</p>
+    </div>
+  </div>
+  <div class="highlight-box" style="margin-top: 40px;">
+    <h4>Правило 80/20</h4>
+    <p>80% корисної інформації про конкурентів можна отримати з відкритих джерел. Решту 20% — через нетворкінг, галузеві заходи та прямий контакт із клієнтами.</p>
+  </div>
+</div>
+
+<!-- SLIDE 17: Section 3 -->
+<div class="slide slide-section" id="slide-17">
+  <span class="badge">Розділ 3</span>
+  <h2>Пошук інформації для рішень</h2>
+  <p class="section-sub">Від даних до обґрунтованих управлінських рішень</p>
+</div>
+
+<!-- SLIDE 18: Data-driven decisions -->
+<div class="slide slide-content" id="slide-18">
+  <h2>Рішення на основі даних</h2>
+  <div class="two-col">
+    <div class="col">
+      <h3>Інтуїтивний підхід</h3>
+      <ul>
+        <li>Базується на досвіді та відчуттях</li>
+        <li>Швидке прийняття рішень</li>
+        <li>Високий ризик помилки</li>
+        <li>Складно аргументувати перед інвесторами</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>Data-driven підхід</h3>
+      <ul>
+        <li>Базується на фактах та аналітиці</li>
+        <li>Вимагає часу на збір даних</li>
+        <li>Значно нижчий ризик помилки</li>
+        <li>Обґрунтованість та прозорість</li>
+      </ul>
+    </div>
+  </div>
+  <div class="quote-block" style="margin-top: 24px;">
+    <p>«Без даних ви просто ще одна людина зі своєю думкою»</p>
+    <div class="author">— W. Edwards Deming</div>
+  </div>
+</div>
+
+<!-- SLIDE 19: Ітераційний пошук -->
+<div class="slide slide-content slide-white" id="slide-19">
+  <h2>Ітераційний пошук інформації</h2>
+  <div class="flow-row" style="margin-bottom: 32px;">
+    <div class="flow-step">
+      <div class="step-num">1</div>
+      <p>Формулювання<br>запиту</p>
+    </div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">
+      <div class="step-num">2</div>
+      <p>Пошук<br>джерел</p>
+    </div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">
+      <div class="step-num">3</div>
+      <p>Оцінка<br>релевантності</p>
+    </div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">
+      <div class="step-num">4</div>
+      <p>Уточнення<br>запиту</p>
+    </div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">
+      <div class="step-num">5</div>
+      <p>Синтез<br>знань</p>
+    </div>
+  </div>
+  <p style="max-width: 800px;">Кожна ітерація звужує коло пошуку та підвищує релевантність результатів. Важливо фіксувати джерела та оцінювати їх надійність на кожному кроці.</p>
+</div>
+
+<!-- SLIDE 20: Оцінка джерел -->
+<div class="slide slide-content" id="slide-20">
+  <h2>Оцінка надійності джерел</h2>
+  <div class="grid-4">
+    <div class="card" style="border-left: 4px solid #2D6A4F;">
+      <h4>Найвища надійність</h4>
+      <p>Державні реєстри, офіційна статистика, наукові публікації, аудиторські звіти</p>
+    </div>
+    <div class="card" style="border-left: 4px solid #52B788;">
+      <h4>Висока надійність</h4>
+      <p>Галузеві звіти, аналітика консалтингових агенцій, фінансова звітність компаній</p>
+    </div>
+    <div class="card" style="border-left: 4px solid #95D5B2;">
+      <h4>Середня надійність</h4>
+      <p>Новини, галузеві медіа, інтерв'ю експертів, соціальні мережі компаній</p>
+    </div>
+    <div class="card" style="border-left: 4px solid #D8F3DC;">
+      <h4>Потребує перевірки</h4>
+      <p>Форуми, відгуки, неофіційні джерела, чутки ринку</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 21: Аналітичні інструменти -->
+<div class="slide slide-content slide-white" id="slide-21">
+  <h2>Аналітичні інструменти для галузі</h2>
+  <div class="grid-3">
+    <div class="card">
+      <h4>Google Trends</h4>
+      <p>Сезонність попиту на послуги озеленення, ландшафтного дизайну, догляду за садом</p>
+    </div>
+    <div class="card">
+      <h4>SimilarWeb</h4>
+      <p>Аналіз трафіку сайтів конкурентів, джерел відвідувачів, популярних сторінок</p>
+    </div>
+    <div class="card">
+      <h4>Google Maps + відгуки</h4>
+      <p>Рейтинги конкурентів, відгуки клієнтів, географічне покриття послуг</p>
+    </div>
+  </div>
+  <div class="grid-3" style="margin-top: 24px;">
+    <div class="card">
+      <h4>Facebook Ads Library</h4>
+      <p>Рекламні стратегії конкурентів, таргетинг, креативи, бюджети</p>
+    </div>
+    <div class="card">
+      <h4>Державна статистика</h4>
+      <p>Держстат: обсяги виробництва, зайнятість, середні зарплати в галузі</p>
+    </div>
+    <div class="card">
+      <h4>Tableau Public</h4>
+      <p>Візуалізація відкритих даних, побудова інтерактивних дашбордів</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 22: Section 4 -->
+<div class="slide slide-section" id="slide-22">
+  <span class="badge">Розділ 4</span>
+  <h2>Виставки та галузеві заходи</h2>
+  <p class="section-sub">Джерело інформації, контактів та можливостей</p>
+</div>
+
+<!-- SLIDE 23: Значення виставок -->
+<div class="slide slide-content" id="slide-23">
+  <h2>Значення виставок для галузі</h2>
+  <div class="grid-4">
+    <div class="card">
+      <span class="stat-number">73%</span>
+      <span class="stat-label">компаній знаходять нових клієнтів на виставках</span>
+    </div>
+    <div class="card">
+      <span class="stat-number">82%</span>
+      <span class="stat-label">відвідувачів мають вплив на рішення про закупівлі</span>
+    </div>
+    <div class="card">
+      <span class="stat-number">64%</span>
+      <span class="stat-label">учасників відкривають нові ринкові ніші</span>
+    </div>
+    <div class="card">
+      <span class="stat-number">5x</span>
+      <span class="stat-label">менша вартість контакту порівняно з холодними продажами</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 24: Ключові виставки -->
+<div class="slide slide-content slide-white" id="slide-24">
+  <h2>Ключові виставки для галузі</h2>
+  <div class="two-col">
+    <div class="col">
+      <h3>Міжнародні</h3>
+      <ul>
+        <li><strong>IPM Essen</strong> — найбільша виставка рослинництва (Німеччина)</li>
+        <li><strong>Chelsea Flower Show</strong> — престижна виставка садівництва (Великобританія)</li>
+        <li><strong>GaLaBau</strong> — ландшафтна архітектура та благоустрій (Німеччина)</li>
+        <li><strong>Flormart</strong> — міжнародна виставка квітництва (Італія)</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>В Україні</h3>
+      <ul>
+        <li><strong>Flower Expo Ukraine</strong> — квітково-рослинна виставка</li>
+        <li><strong>Green Expo</strong> — технології озеленення</li>
+        <li><strong>AgroExpo</strong> — агропромислова виставка</li>
+        <li><strong>Build & Landscape</strong> — будівництво та ландшафт</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 25: Що аналізувати на виставках -->
+<div class="slide slide-content" id="slide-25">
+  <h2>Збір інформації на виставках</h2>
+  <div class="grid-3">
+    <div class="card">
+      <h4>До виставки</h4>
+      <ul style="list-style: none; padding: 0; font-size: 0.9rem;">
+        <li>• Визначити цілі відвідування</li>
+        <li>• Скласти список цікавих стендів</li>
+        <li>• Підготувати питання</li>
+        <li>• Запланувати зустрічі</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Під час виставки</h4>
+      <ul style="list-style: none; padding: 0; font-size: 0.9rem;">
+        <li>• Збирати каталоги та прайси</li>
+        <li>• Фіксувати нові технології</li>
+        <li>• Нетворкінг із експертами</li>
+        <li>• Фото нових рішень</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Після виставки</h4>
+      <ul style="list-style: none; padding: 0; font-size: 0.9rem;">
+        <li>• Систематизувати зібране</li>
+        <li>• Follow-up контактам</li>
+        <li>• Аналіз трендів</li>
+        <li>• Звіт та рекомендації</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 26: Тренди виставок -->
+<div class="slide slide-content slide-white" id="slide-26">
+  <h2>Тренди галузевих заходів</h2>
+  <div class="grid-2">
+    <div class="card">
+      <h4>Гібридний формат</h4>
+      <p>Поєднання офлайн-стендів та онлайн-трансляцій, віртуальні тури, вебінари</p>
+    </div>
+    <div class="card">
+      <h4>Сталий розвиток</h4>
+      <p>Фокус на екологічних рішеннях, біорозмаїтті, кліматичній адаптації рослин</p>
+    </div>
+    <div class="card">
+      <h4>Smart-технології</h4>
+      <p>IoT для зрошення, дрони для моніторингу, ГІС для проєктування</p>
+    </div>
+    <div class="card">
+      <h4>Нетворкінг-зони</h4>
+      <p>Matchmaking-сервіси, B2B-зустрічі, спеціалізовані круглі столи</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 27: Section 5 -->
+<div class="slide slide-section" id="slide-27">
+  <span class="badge">Розділ 5</span>
+  <h2>Спільноти та нетворкінг</h2>
+  <p class="section-sub">Професійні мережі як ресурс для розвитку</p>
+</div>
+
+<!-- SLIDE 28: Типи спільнот -->
+<div class="slide slide-content" id="slide-28">
+  <h2>Типи професійних спільнот</h2>
+  <div class="grid-4">
+    <div class="card">
+      <h4>Галузеві асоціації</h4>
+      <p>Українська асоціація ландшафтних архітекторів, спілки садівників, професійні об'єднання</p>
+    </div>
+    <div class="card">
+      <h4>Онлайн-спільноти</h4>
+      <p>Facebook-групи, Telegram-канали, форуми з озеленення та ландшафтного дизайну</p>
+    </div>
+    <div class="card">
+      <h4>Наукові спільноти</h4>
+      <p>Ботанічні сади, дендропарки, НДІ, кафедри садово-паркового господарства</p>
+    </div>
+    <div class="card">
+      <h4>Бізнес-клуби</h4>
+      <p>Регіональні ТПП, бізнес-інкубатори, кластери зеленої економіки</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 29: Цінність спільнот -->
+<div class="slide slide-content slide-white" id="slide-29">
+  <h2>Цінність участі у спільнотах</h2>
+  <div class="two-col">
+    <div class="col">
+      <h3>Для бізнесу</h3>
+      <ul>
+        <li>Нові клієнти та партнери через рекомендації</li>
+        <li>Спільні проєкти та тендери</li>
+        <li>Обмін досвідом і кращими практиками</li>
+        <li>Лобіювання інтересів галузі</li>
+        <li>Доступ до ексклюзивної інформації</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>Для професійного зростання</h3>
+      <ul>
+        <li>Менторство та наставництво</li>
+        <li>Навчальні програми та сертифікація</li>
+        <li>Участь у конкурсах та премії</li>
+        <li>Публікації та виступи</li>
+        <li>Міжнародні стажування</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 30: Як обирати спільноти -->
+<div class="slide slide-content" id="slide-30">
+  <h2>Як обрати правильну спільноту</h2>
+  <div class="grid-3">
+    <div class="card">
+      <h4>Критерії вибору</h4>
+      <ul style="list-style: none; padding: 0; font-size: 0.9rem;">
+        <li>• Відповідність вашим цілям</li>
+        <li>• Активність учасників</li>
+        <li>• Якість контенту</li>
+        <li>• Рівень учасників</li>
+        <li>• Вартість участі</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Правила участі</h4>
+      <ul style="list-style: none; padding: 0; font-size: 0.9rem;">
+        <li>• Давати, перш ніж просити</li>
+        <li>• Бути активним та корисним</li>
+        <li>• Ділитися знаннями</li>
+        <li>• Дотримуватись етикету</li>
+        <li>• Будувати довгострокові зв'язки</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Помилки</h4>
+      <ul style="list-style: none; padding: 0; font-size: 0.9rem;">
+        <li>• Тільки «продавати»</li>
+        <li>• Бути пасивним спостерігачем</li>
+        <li>• Нехтувати follow-up</li>
+        <li>• Спам та самопіар</li>
+        <li>• Ігнорувати правила</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 31: Section 6 -->
+<div class="slide slide-section" id="slide-31">
+  <span class="badge">Розділ 6</span>
+  <h2>Розвиток бізнесу</h2>
+  <p class="section-sub">Стратегії зростання для підприємств галузі</p>
+</div>
+
+<!-- SLIDE 32: Бізнес-моделі -->
+<div class="slide slide-content" id="slide-32">
+  <h2>Бізнес-моделі у садово-парковому господарстві</h2>
+  <div class="grid-3">
+    <div class="card">
+      <h4>Послуги</h4>
+      <p>Проєктування, посадка, догляд, обрізка, консультації — регулярний дохід від обслуговування</p>
+    </div>
+    <div class="card">
+      <h4>Виробництво</h4>
+      <p>Розсадники, виробництво субстратів, малих архітектурних форм — масштабований продукт</p>
+    </div>
+    <div class="card">
+      <h4>Комплексні рішення</h4>
+      <p>Від проєкту до обслуговування «під ключ» — максимальна цінність для клієнта</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 33: Канали залучення -->
+<div class="slide slide-content slide-white" id="slide-33">
+  <h2>Канали залучення клієнтів</h2>
+  <div class="grid-4">
+    <div class="card">
+      <span class="stat-number">42%</span>
+      <span class="stat-label">Рекомендації та «сарафанне радіо»</span>
+    </div>
+    <div class="card">
+      <span class="stat-number">28%</span>
+      <span class="stat-label">Онлайн-маркетинг (SEO, реклама, соцмережі)</span>
+    </div>
+    <div class="card">
+      <span class="stat-number">18%</span>
+      <span class="stat-label">Публічні закупівлі (ProZorro)</span>
+    </div>
+    <div class="card">
+      <span class="stat-number">12%</span>
+      <span class="stat-label">Виставки, нетворкінг, партнерства</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 34: Стратегії зростання -->
+<div class="slide slide-content" id="slide-34">
+  <h2>Стратегії зростання (матриця Ансоффа)</h2>
+  <div class="grid-4">
+    <div class="card" style="border-top: 4px solid #2D6A4F;">
+      <h4>Проникнення на ринок</h4>
+      <p>Більше послуг існуючим клієнтам: сезонне обслуговування, додаткові роботи</p>
+    </div>
+    <div class="card" style="border-top: 4px solid #40916C;">
+      <h4>Розвиток ринку</h4>
+      <p>Нові регіони, сегменти: комерційна нерухомість, житлові комплекси</p>
+    </div>
+    <div class="card" style="border-top: 4px solid #52B788;">
+      <h4>Розвиток продукту</h4>
+      <p>Нові послуги: Smart-зрошення, вертикальне озеленення, зелені дахи</p>
+    </div>
+    <div class="card" style="border-top: 4px solid #95D5B2;">
+      <h4>Диверсифікація</h4>
+      <p>Нові напрямки: навчальні курси, франшиза, консалтинг</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 35: Section 7 -->
+<div class="slide slide-section" id="slide-35">
+  <span class="badge">Розділ 7</span>
+  <h2>Сутність партнерства</h2>
+  <p class="section-sub">Стратегічні альянси та кооперація для розвитку</p>
+</div>
+
+<!-- SLIDE 36: Форми партнерства -->
+<div class="slide slide-content" id="slide-36">
+  <h2>Форми партнерства у галузі</h2>
+  <div class="grid-2">
+    <div>
+      <h3>Горизонтальне партнерство</h3>
+      <ul>
+        <li><strong>Кооперація</strong> — спільне виконання великих проєктів</li>
+        <li><strong>Спільні закупівлі</strong> — зниження витрат на матеріали</li>
+        <li><strong>Обмін ресурсами</strong> — техніка, кадри, знання</li>
+        <li><strong>Спільний маркетинг</strong> — комплексні пропозиції клієнтам</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Вертикальне партнерство</h3>
+      <ul>
+        <li><strong>З постачальниками</strong> — ексклюзивні умови від розсадників</li>
+        <li><strong>З клієнтами</strong> — довгострокові контракти обслуговування</li>
+        <li><strong>З проєктувальниками</strong> — рекомендації архітекторів</li>
+        <li><strong>З девелоперами</strong> — партнерство на етапі будівництва</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 37: Принципи партнерства -->
+<div class="slide slide-content slide-white" id="slide-37">
+  <h2>Принципи ефективного партнерства</h2>
+  <div class="grid-3">
+    <div class="card">
+      <h4>Win-Win</h4>
+      <p>Обопільна вигода — кожен партнер має отримувати цінність від співпраці</p>
+    </div>
+    <div class="card">
+      <h4>Довіра</h4>
+      <p>Прозорість, чесність, виконання зобов'язань — фундамент довгострокових відносин</p>
+    </div>
+    <div class="card">
+      <h4>Формалізація</h4>
+      <p>Чіткі домовленості, договори, KPI партнерства, розподіл відповідальності</p>
+    </div>
+  </div>
+  <div class="highlight-box" style="margin-top: 32px;">
+    <h4>Ключова ідея</h4>
+    <p>Партнерство — це не разова угода, а стратегічні відносини, що потребують інвестицій часу та уваги для розвитку.</p>
+  </div>
+</div>
+
+<!-- SLIDE 38: Кейс партнерства -->
+<div class="slide slide-content" id="slide-38">
+  <h2>Моделі партнерства: приклади</h2>
+  <table>
+    <tr>
+      <th>Модель</th>
+      <th>Партнери</th>
+      <th>Результат</th>
+    </tr>
+    <tr>
+      <td>Комплексне озеленення ЖК</td>
+      <td>Ландшафтна компанія + девелопер</td>
+      <td>Стабільний потік замовлень, портфоліо</td>
+    </tr>
+    <tr>
+      <td>Мережа розсадників</td>
+      <td>Кілька розсадників різних регіонів</td>
+      <td>Широкий асортимент, географія доставки</td>
+    </tr>
+    <tr>
+      <td>Навчальний центр</td>
+      <td>Компанія + університет</td>
+      <td>Підготовка кадрів, дослідження, імідж</td>
+    </tr>
+    <tr>
+      <td>Експорт рослин</td>
+      <td>Розсадник + логістичний партнер</td>
+      <td>Вихід на міжнародний ринок</td>
+    </tr>
+  </table>
+</div>
+
+<!-- SLIDE 39: Державно-приватне партнерство -->
+<div class="slide slide-content slide-white" id="slide-39">
+  <h2>Державно-приватне партнерство</h2>
+  <div class="two-col">
+    <div class="col">
+      <h3>Можливості</h3>
+      <ul>
+        <li>Утримання та розвиток міських парків</li>
+        <li>Створення нових зелених зон</li>
+        <li>Рекреаційні проєкти</li>
+        <li>Біоремедіація територій</li>
+        <li>Зелена інфраструктура міст</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>Механізми</h3>
+      <ul>
+        <li>Концесія на утримання парків</li>
+        <li>Спільне фінансування проєктів</li>
+        <li>Договори управління зеленими зонами</li>
+        <li>Грантові програми</li>
+        <li>Міжнародні фонди розвитку</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 40: Section 8 -->
+<div class="slide slide-section" id="slide-40">
+  <span class="badge">Розділ 8</span>
+  <h2>Управління якістю послуг</h2>
+  <p class="section-sub">Система менеджменту якості для сервісних підприємств</p>
+</div>
+
+<!-- SLIDE 41: Що таке якість послуг -->
+<div class="slide slide-content" id="slide-41">
+  <h2>Якість послуг: визначення</h2>
+  <div class="two-col">
+    <div class="col">
+      <h3>Модель SERVQUAL</h3>
+      <p>П'ять вимірів якості послуг (Parasuraman, Zeithaml, Berry):</p>
+      <ul>
+        <li><strong>Матеріальність</strong> — зовнішній вигляд, обладнання</li>
+        <li><strong>Надійність</strong> — виконання обіцянок точно і вчасно</li>
+        <li><strong>Чуйність</strong> — готовність допомогти</li>
+        <li><strong>Впевненість</strong> — компетентність і довіра</li>
+        <li><strong>Емпатія</strong> — індивідуальний підхід</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>Для садово-паркової галузі</h3>
+      <ul>
+        <li>Якість рослинного матеріалу</li>
+        <li>Дотримання проєкту та строків</li>
+        <li>Кваліфікація персоналу</li>
+        <li>Гарантійне обслуговування</li>
+        <li>Комунікація з клієнтом</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 42: ISO 9001 -->
+<div class="slide slide-content slide-white" id="slide-42">
+  <h2>ISO 9001: процесний підхід</h2>
+  <div class="flow-row" style="margin-bottom: 32px;">
+    <div class="flow-step">
+      <div class="step-num">P</div>
+      <p>Plan<br><em>Планування</em></p>
+    </div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">
+      <div class="step-num">D</div>
+      <p>Do<br><em>Виконання</em></p>
+    </div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">
+      <div class="step-num">C</div>
+      <p>Check<br><em>Перевірка</em></p>
+    </div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">
+      <div class="step-num">A</div>
+      <p>Act<br><em>Удосконалення</em></p>
+    </div>
+  </div>
+  <p style="max-width: 800px;">Цикл PDCA (Демінга) — основа безперервного покращення. Кожний процес в організації проходить через ці чотири фази для постійного підвищення якості.</p>
+</div>
+
+<!-- SLIDE 43: Процеси СМЯ -->
+<div class="slide slide-content" id="slide-43">
+  <h2>Процеси СМЯ для сервісного підприємства</h2>
+  <table>
+    <tr>
+      <th>Процес</th>
+      <th>Опис</th>
+      <th>Приклад у галузі</th>
+    </tr>
+    <tr>
+      <td>Управління замовленнями</td>
+      <td>Прийом, обробка, виконання</td>
+      <td>CRM для ландшафтних проєктів</td>
+    </tr>
+    <tr>
+      <td>Контроль якості матеріалів</td>
+      <td>Вхідний контроль</td>
+      <td>Перевірка рослинного матеріалу</td>
+    </tr>
+    <tr>
+      <td>Виконання робіт</td>
+      <td>Стандарти та чек-листи</td>
+      <td>Технологічні карти посадки</td>
+    </tr>
+    <tr>
+      <td>Зворотний зв'язок</td>
+      <td>Збір та аналіз відгуків</td>
+      <td>Опитування після завершення</td>
+    </tr>
+    <tr>
+      <td>Управління невідповідностями</td>
+      <td>Коригувальні дії</td>
+      <td>Гарантійна заміна рослин</td>
+    </tr>
+  </table>
+</div>
+
+<!-- SLIDE 44: KPI якості -->
+<div class="slide slide-content slide-white" id="slide-44">
+  <h2>KPI якості надання послуг</h2>
+  <div class="grid-4">
+    <div class="card">
+      <span class="stat-number">NPS</span>
+      <span class="stat-label">Net Promoter Score — готовність клієнтів рекомендувати. Цільове значення: > 50</span>
+    </div>
+    <div class="card">
+      <span class="stat-number">CSAT</span>
+      <span class="stat-label">Customer Satisfaction — задоволеність клієнтів. Цільове значення: > 85%</span>
+    </div>
+    <div class="card">
+      <span class="stat-number">FTR</span>
+      <span class="stat-label">First Time Right — робота без переробок. Цільове значення: > 90%</span>
+    </div>
+    <div class="card">
+      <span class="stat-number">OTD</span>
+      <span class="stat-label">On Time Delivery — вчасне виконання. Цільове значення: > 95%</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 45: Стандартизація -->
+<div class="slide slide-content" id="slide-45">
+  <h2>Стандартизація процесів</h2>
+  <div class="two-col">
+    <div class="col">
+      <h3>Документи СМЯ</h3>
+      <ul>
+        <li><strong>Політика якості</strong> — місія та цінності</li>
+        <li><strong>Процедури</strong> — як виконувати роботи</li>
+        <li><strong>Інструкції</strong> — покрокові алгоритми</li>
+        <li><strong>Чек-листи</strong> — контроль виконання</li>
+        <li><strong>Форми звітів</strong> — фіксація результатів</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>Приклад: посадка дерева</h3>
+      <ul class="checklist">
+        <li>Перевірка рослини (стандарт якості)</li>
+        <li>Підготовка посадкової ями (розміри)</li>
+        <li>Внесення субстрату (склад, об'єм)</li>
+        <li>Посадка та фіксація (технологія)</li>
+        <li>Полив (норма, частота)</li>
+        <li>Мульчування (матеріал, товщина)</li>
+        <li>Фотофіксація результату</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 46: Постійне вдосконалення -->
+<div class="slide slide-content slide-white" id="slide-46">
+  <h2>Безперервне вдосконалення</h2>
+  <div class="grid-3">
+    <div class="card">
+      <h4>Lean-підхід</h4>
+      <p>Усунення втрат: зайві переміщення, очікування, перевиробництво, дефекти у процесах озеленення</p>
+    </div>
+    <div class="card">
+      <h4>Kaizen</h4>
+      <p>Маленькі щоденні покращення: оптимізація маршрутів бригад, покращення комунікації з клієнтами</p>
+    </div>
+    <div class="card">
+      <h4>Benchmarking</h4>
+      <p>Порівняння з кращими: вивчення досвіду провідних європейських ландшафтних компаній</p>
+    </div>
+  </div>
+  <div class="quote-block" style="margin-top: 24px;">
+    <p>«Якість — це не акт, це звичка»</p>
+    <div class="author">— Аристотель</div>
+  </div>
+</div>
+
+<!-- SLIDE 47: Section 9 -->
+<div class="slide slide-section" id="slide-47">
+  <span class="badge">Розділ 9</span>
+  <h2>Інтеграція підходів</h2>
+  <p class="section-sub">Від аналізу даних до стратегічного розвитку</p>
+</div>
+
+<!-- SLIDE 48: Зведена модель -->
+<div class="slide slide-content" id="slide-48">
+  <h2>Інтегрована модель розвитку</h2>
+  <div class="flow-row" style="margin-bottom: 32px;">
+    <div class="flow-step" style="min-width: 160px;">
+      <div class="step-num">1</div>
+      <p>Збір даних<br><em>Реєстри, статистика</em></p>
+    </div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step" style="min-width: 160px;">
+      <div class="step-num">2</div>
+      <p>Аналіз ринку<br><em>Конкуренти, тренди</em></p>
+    </div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step" style="min-width: 160px;">
+      <div class="step-num">3</div>
+      <p>Партнерства<br><em>Спільноти, зв'язки</em></p>
+    </div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step" style="min-width: 160px;">
+      <div class="step-num">4</div>
+      <p>Якість<br><em>СМЯ, стандарти</em></p>
+    </div>
+  </div>
+  <div class="highlight-box">
+    <h4>Синергетичний ефект</h4>
+    <p>Поєднання аналітики даних, конкурентної розвідки, стратегічних партнерств та системи якості створює стійку конкурентну перевагу, яку складно скопіювати.</p>
+  </div>
+</div>
+
+<!-- SLIDE 49: Практичні кроки -->
+<div class="slide slide-content slide-white" id="slide-49">
+  <h2>Практичні кроки для студентів</h2>
+  <div class="grid-3">
+    <div class="card">
+      <h4>Цього тижня</h4>
+      <ul style="list-style: none; padding: 0; font-size: 0.9rem;">
+        <li>• Зареєструйтеся на data.gov.ua</li>
+        <li>• Знайдіть 5 конкурентів у ProZorro</li>
+        <li>• Вступіть у 2 профільні спільноти</li>
+        <li>• Створіть Google Alert по галузі</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Цього місяця</h4>
+      <ul style="list-style: none; padding: 0; font-size: 0.9rem;">
+        <li>• Проведіть аналіз 3 конкурентів</li>
+        <li>• Побудуйте бенчмаркінг-таблицю</li>
+        <li>• Відвідайте галузевий захід</li>
+        <li>• Зробіть SWOT-аналіз підприємства</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Цього семестру</h4>
+      <ul style="list-style: none; padding: 0; font-size: 0.9rem;">
+        <li>• Розробіть бізнес-модель</li>
+        <li>• Визначте потенційних партнерів</li>
+        <li>• Опишіть процеси СМЯ</li>
+        <li>• Підготуйте стратегію розвитку</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 50: Фінальний -->
+<div class="slide slide-title" id="slide-50">
+  <h1>Дякую за увагу</h1>
+  <p>Аналізуйте дані. Будуйте партнерства. Створюйте якість.</p>
+  <p style="margin-top: 40px; opacity: 0.6; font-size: 1rem;">Курс «Аналіз публічних даних та розвиток бізнесу» — 2026</p>
+</div>
+
+</div><!-- end slide-container -->
+
+<!-- Navigation -->
+<div class="nav">
+  <button onclick="prevSlide()" title="Попередній слайд">‹</button>
+  <button onclick="nextSlide()" title="Наступний слайд">›</button>
+</div>
+
+<div class="slide-counter" id="slideCounter">1 / 50</div>
+
+<script>
+  let currentSlide = 1;
+  const totalSlides = 50;
+
+  function showSlide(n) {
+    if (n < 1 || n > totalSlides) return;
+    document.querySelector('.slide.active').classList.remove('active');
+    currentSlide = n;
+    document.getElementById('slide-' + n).classList.add('active');
+    document.getElementById('slideCounter').textContent = n + ' / ' + totalSlides;
+    document.getElementById('progressBar').style.width = (n / totalSlides * 100) + '%';
+  }
+
+  function nextSlide() { showSlide(currentSlide + 1); }
+  function prevSlide() { showSlide(currentSlide - 1); }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      nextSlide();
+    }
+    if (e.key === 'ArrowLeft' || e.key === 'Backspace') {
+      e.preventDefault();
+      prevSlide();
+    }
+    if (e.key === 'Home') { e.preventDefault(); showSlide(1); }
+    if (e.key === 'End') { e.preventDefault(); showSlide(totalSlides); }
+  });
+
+  // Touch support
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) { diff > 0 ? nextSlide() : prevSlide(); }
+  });
+</script>
+
+</body>
+</html>

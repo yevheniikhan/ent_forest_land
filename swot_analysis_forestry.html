@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SWOT-аналіз лісогосподарських підприємств — Огляд підходів та інтерактивні завдання</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #FAFAFA; --text: #1D1D1F; --text-secondary: #6E6E73;
+    --accent: #2D6A4F; --accent-light: #52B788; --accent-bg: #D8F3DC;
+    --card-bg: #FFFFFF; --border: #E8E8ED;
+    --s-color: #2D6A4F; --w-color: #D62828; --o-color: #1D3557; --t-color: #E76F51;
+  }
+  body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; line-height: 1.6; }
+
+  /* Slide system */
+  .slide-container { width: 100vw; height: 100vh; overflow: hidden; position: relative; }
+  .slide { width: 100vw; height: 100vh; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 60px 100px; position: absolute; top: 0; left: 0; opacity: 0; transition: opacity 0.5s ease; overflow-y: auto; }
+  .slide.active { display: flex; opacity: 1; }
+
+  .slide-title { background: linear-gradient(135deg, #1B4332, #2D6A4F); color: #fff; }
+  .slide-title h1 { font-size: 3.2rem; font-weight: 700; text-align: center; letter-spacing: -0.02em; line-height: 1.15; max-width: 900px; }
+  .slide-title p { font-size: 1.3rem; font-weight: 300; margin-top: 20px; opacity: 0.85; text-align: center; }
+
+  .slide-section { background: linear-gradient(160deg, #F0FFF4, #E8F5E9); }
+  .slide-section h2 { font-size: 2.6rem; font-weight: 700; color: var(--accent); text-align: center; }
+  .slide-section .badge { display: inline-block; background: var(--accent); color: #fff; padding: 6px 18px; border-radius: 20px; font-size: 0.85rem; font-weight: 500; margin-bottom: 16px; }
+  .slide-section p { font-size: 1.15rem; color: var(--text-secondary); margin-top: 12px; text-align: center; }
+
+  .slide-content { background: var(--bg); align-items: flex-start; padding: 70px 100px; }
+  .slide-white { background: #fff; }
+  .slide-content h2 { font-size: 2rem; font-weight: 600; color: var(--accent); margin-bottom: 28px; }
+  .slide-content h3 { font-size: 1.4rem; font-weight: 600; color: var(--text); margin: 16px 0 10px; }
+  .slide-content p, .slide-content li { font-size: 1.05rem; line-height: 1.7; color: var(--text-secondary); max-width: 1000px; }
+  .slide-content ul { list-style: none; padding: 0; }
+  .slide-content ul li { padding: 8px 0 8px 28px; position: relative; }
+  .slide-content ul li::before { content: ''; width: 7px; height: 7px; background: var(--accent-light); border-radius: 50%; position: absolute; left: 6px; top: 16px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; width: 100%; max-width: 1100px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; width: 100%; max-width: 1100px; }
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: 100%; max-width: 1100px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; width: 100%; max-width: 1100px; }
+
+  .card { background: var(--card-bg); border-radius: 14px; padding: 28px; border: 1px solid var(--border); }
+  .card h4 { font-size: 1.1rem; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+  .card p { font-size: 0.92rem; color: var(--text-secondary); line-height: 1.6; }
+
+  /* SWOT Matrix */
+  .swot-matrix { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; max-width: 900px; }
+  .swot-cell { border-radius: 14px; padding: 28px; color: #fff; }
+  .swot-cell h4 { font-size: 1.2rem; font-weight: 600; margin-bottom: 12px; color: #fff; }
+  .swot-cell ul { list-style: none; padding: 0; }
+  .swot-cell ul li { padding: 6px 0; font-size: 0.95rem; color: rgba(255,255,255,0.9); }
+  .swot-cell ul li::before { content: '• '; }
+  .swot-s { background: linear-gradient(135deg, #2D6A4F, #40916C); }
+  .swot-w { background: linear-gradient(135deg, #9B2226, #AE2012); }
+  .swot-o { background: linear-gradient(135deg, #1D3557, #457B9D); }
+  .swot-t { background: linear-gradient(135deg, #BC4749, #E76F51); }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; max-width: 1000px; }
+  th { background: var(--accent); color: #fff; padding: 12px 18px; text-align: left; font-weight: 500; }
+  th:first-child { border-radius: 10px 0 0 0; } th:last-child { border-radius: 0 10px 0 0; }
+  td { padding: 10px 18px; border-bottom: 1px solid var(--border); color: var(--text-secondary); }
+  tr:hover td { background: #F0FFF4; }
+
+  .highlight-box { background: linear-gradient(135deg, var(--accent), var(--accent-light)); color: #fff; border-radius: 14px; padding: 28px; margin: 20px 0; max-width: 900px; }
+  .highlight-box h4 { color: #fff; margin-bottom: 8px; font-size: 1.1rem; }
+  .highlight-box p, .highlight-box li { color: rgba(255,255,255,0.9); }
+
+  .quote-block { border-left: 4px solid var(--accent-light); padding: 20px 28px; background: var(--card-bg); border-radius: 0 12px 12px 0; max-width: 800px; margin: 20px 0; }
+  .quote-block p { font-style: italic; font-size: 1.15rem; color: var(--text); }
+  .quote-block .author { font-style: normal; font-size: 0.9rem; color: var(--text-secondary); margin-top: 8px; }
+
+  .flow-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .flow-step { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 18px 24px; text-align: center; min-width: 130px; }
+  .flow-step .step-num { display: inline-block; background: var(--accent); color: #fff; width: 26px; height: 26px; border-radius: 50%; line-height: 26px; font-size: 0.8rem; font-weight: 600; margin-bottom: 6px; }
+  .flow-step p { font-size: 0.85rem; color: var(--text); }
+  .flow-arrow { font-size: 1.4rem; color: var(--accent-light); }
+
+  .badge-inline { display: inline-block; background: var(--accent-bg); color: var(--accent); padding: 4px 14px; border-radius: 16px; font-size: 0.8rem; font-weight: 500; }
+
+  /* Interactive task styling */
+  .task-box { background: #FFF8E1; border: 2px solid #FFD54F; border-radius: 14px; padding: 28px; margin: 16px 0; max-width: 1000px; width: 100%; }
+  .task-box h4 { color: #F57F17; font-size: 1.1rem; margin-bottom: 10px; }
+  .task-box p, .task-box li { color: #5D4037; font-size: 0.95rem; }
+  .task-box ol { padding-left: 24px; }
+  .task-box ol li { padding: 4px 0; }
+
+  .discussion-box { background: #E8F5E9; border: 2px solid #81C784; border-radius: 14px; padding: 28px; margin: 16px 0; max-width: 1000px; width: 100%; }
+  .discussion-box h4 { color: #2E7D32; font-size: 1.1rem; margin-bottom: 10px; }
+  .discussion-box p, .discussion-box li { color: #1B5E20; font-size: 0.95rem; }
+
+  /* Nav */
+  .nav { position: fixed; bottom: 28px; right: 36px; display: flex; gap: 10px; z-index: 100; }
+  .nav button { background: var(--card-bg); border: 1px solid var(--border); border-radius: 50%; width: 44px; height: 44px; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; color: var(--text); }
+  .nav button:hover { background: var(--accent-bg); }
+  .slide-counter { position: fixed; bottom: 36px; left: 36px; font-size: 0.8rem; color: var(--text-secondary); z-index: 100; }
+  .progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #1B4332, #52B788); transition: width 0.3s ease; z-index: 100; }
+
+  .col h3 { font-size: 1.2rem; font-weight: 600; color: var(--accent); margin-bottom: 12px; }
+  .stat-number { font-size: 2.5rem; font-weight: 700; color: var(--accent); display: block; line-height: 1; margin-bottom: 6px; }
+  .stat-label { font-size: 0.85rem; color: var(--text-secondary); }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+<div class="slide-container" id="slideContainer">
+
+<!-- SLIDE 1 -->
+<div class="slide slide-title active" id="slide-1">
+  <h1>SWOT-аналіз лісогосподарських підприємств</h1>
+  <p>Огляд підходів провідних консалтингових агенцій та інтерактивний практикум</p>
+  <p style="margin-top: 32px; opacity: 0.6; font-size: 0.95rem;">План на два заняття | Садово-паркове господарство</p>
+</div>
+
+<!-- SLIDE 2: Зміст -->
+<div class="slide slide-content slide-white" id="slide-2">
+  <h2>Структура курсу</h2>
+  <div class="grid-2">
+    <div class="card" style="border-left: 4px solid var(--s-color);">
+      <h4>Заняття 1 (2 год)</h4>
+      <p><strong>Теорія та підходи</strong></p>
+      <ul style="list-style: none; padding: 0; font-size: 0.9rem;">
+        <li>• Класичний SWOT: історія та еволюція</li>
+        <li>• Підходи McKinsey, BCG, Bain</li>
+        <li>• SWOT для лісогосподарства</li>
+        <li>• Ітераційний пошук інформації</li>
+        <li>• Інтерактивне завдання: аналіз підприємства</li>
+      </ul>
+    </div>
+    <div class="card" style="border-left: 4px solid var(--o-color);">
+      <h4>Заняття 2 (2 год)</h4>
+      <p><strong>Практикум та обговорення</strong></p>
+      <ul style="list-style: none; padding: 0; font-size: 0.9rem;">
+        <li>• Поглиблений SWOT: TOWS, зважений аналіз</li>
+        <li>• Групова робота: повний SWOT підприємства</li>
+        <li>• Стратегічні рекомендації</li>
+        <li>• Презентація та захист результатів</li>
+        <li>• Підсумкова дискусія</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3: Section -->
+<div class="slide slide-section" id="slide-3">
+  <span class="badge">Заняття 1</span>
+  <h2>Теоретичні основи SWOT-аналізу</h2>
+  <p>Від класичного підходу до сучасних методологій</p>
+</div>
+
+<!-- SLIDE 4: Що таке SWOT -->
+<div class="slide slide-content" id="slide-4">
+  <h2>SWOT-аналіз: визначення</h2>
+  <div class="swot-matrix">
+    <div class="swot-cell swot-s">
+      <h4>S — Strengths (Сильні сторони)</h4>
+      <p style="color: rgba(255,255,255,0.9); font-size: 0.95rem;">Внутрішні переваги організації, які дають конкурентну перевагу</p>
+    </div>
+    <div class="swot-cell swot-w">
+      <h4>W — Weaknesses (Слабкі сторони)</h4>
+      <p style="color: rgba(255,255,255,0.9); font-size: 0.95rem;">Внутрішні обмеження, що знижують ефективність</p>
+    </div>
+    <div class="swot-cell swot-o">
+      <h4>O — Opportunities (Можливості)</h4>
+      <p style="color: rgba(255,255,255,0.9); font-size: 0.95rem;">Зовнішні фактори, які можна використати для зростання</p>
+    </div>
+    <div class="swot-cell swot-t">
+      <h4>T — Threats (Загрози)</h4>
+      <p style="color: rgba(255,255,255,0.9); font-size: 0.95rem;">Зовнішні ризики, що можуть завдати шкоди</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5: Історія -->
+<div class="slide slide-content slide-white" id="slide-5">
+  <h2>Еволюція SWOT-аналізу</h2>
+  <table>
+    <tr><th>Період</th><th>Подія</th><th>Внесок</th></tr>
+    <tr><td>1960-ті</td><td>Albert Humphrey, Стенфорд</td><td>Першу версію створено для Fortune 500</td></tr>
+    <tr><td>1970-ті</td><td>Kenneth Andrews, Harvard</td><td>Інтеграція у стратегічне планування</td></tr>
+    <tr><td>1980-ті</td><td>Heinz Weihrich</td><td>TOWS-матриця — перехід від аналізу до стратегії</td></tr>
+    <tr><td>1990-ті</td><td>Консалтингові компанії</td><td>Інтеграція з іншими фреймворками</td></tr>
+    <tr><td>2000-ті+</td><td>Цифрова трансформація</td><td>Data-driven SWOT, зважений аналіз</td></tr>
+  </table>
+</div>
+
+<!-- SLIDE 6: McKinsey -->
+<div class="slide slide-content" id="slide-6">
+  <h2>Підхід McKinsey & Company</h2>
+  <div class="two-col">
+    <div class="col">
+      <h3>7S Framework + SWOT</h3>
+      <p>McKinsey інтегрує SWOT з аналізом внутрішнього середовища через 7 елементів:</p>
+      <ul>
+        <li><strong>Strategy</strong> — стратегія</li>
+        <li><strong>Structure</strong> — структура</li>
+        <li><strong>Systems</strong> — системи</li>
+        <li><strong>Shared Values</strong> — цінності</li>
+        <li><strong>Skills</strong> — навички</li>
+        <li><strong>Staff</strong> — персонал</li>
+        <li><strong>Style</strong> — стиль управління</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>Ключові принципи</h3>
+      <ul>
+        <li>SWOT як частина комплексної діагностики, не ізольовано</li>
+        <li>Факти та дані замість припущень (fact-based approach)</li>
+        <li>Пріоритизація: не всі фактори мають рівну вагу</li>
+        <li>Зв'язок із конкретними стратегічними ініціативами</li>
+        <li>Регулярне оновлення (не разовий зріз)</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7: BCG -->
+<div class="slide slide-content slide-white" id="slide-7">
+  <h2>Підхід Boston Consulting Group</h2>
+  <div class="two-col">
+    <div class="col">
+      <h3>Матриця BCG + SWOT</h3>
+      <p>BCG поєднує SWOT із портфельним аналізом:</p>
+      <div class="grid-2" style="gap: 12px; margin-top: 16px; max-width: 400px;">
+        <div class="card" style="padding: 16px; text-align: center;">
+          <h4 style="font-size: 0.9rem;">Зірки</h4>
+          <p style="font-size: 0.8rem;">Високе зростання, висока частка</p>
+        </div>
+        <div class="card" style="padding: 16px; text-align: center;">
+          <h4 style="font-size: 0.9rem;">Знаки питання</h4>
+          <p style="font-size: 0.8rem;">Високе зростання, низька частка</p>
+        </div>
+        <div class="card" style="padding: 16px; text-align: center;">
+          <h4 style="font-size: 0.9rem;">Дійні корови</h4>
+          <p style="font-size: 0.8rem;">Низьке зростання, висока частка</p>
+        </div>
+        <div class="card" style="padding: 16px; text-align: center;">
+          <h4 style="font-size: 0.9rem;">Собаки</h4>
+          <p style="font-size: 0.8rem;">Низьке зростання, низька частка</p>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <h3>Принципи BCG для SWOT</h3>
+      <ul>
+        <li>Кожен фактор SWOT прив'язаний до конкретного бізнес-напрямку</li>
+        <li>Кількісна оцінка впливу кожного фактора</li>
+        <li>Побудова сценаріїв розвитку</li>
+        <li>Фокус на конкурентній перевазі та «правилі переможця»</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8: Bain -->
+<div class="slide slide-content" id="slide-8">
+  <h2>Підхід Bain & Company</h2>
+  <div class="two-col">
+    <div class="col">
+      <h3>Pragmatic SWOT</h3>
+      <p>Bain акцентує на практичності та дієвості:</p>
+      <ul>
+        <li><strong>«So What?» тест</strong> — кожен фактор має вести до конкретної дії</li>
+        <li><strong>Клієнтоцентричність</strong> — оцінка через призму клієнтського досвіду</li>
+        <li><strong>Repeatable Model</strong> — пошук повторюваних моделей успіху</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>Критерії якісного SWOT</h3>
+      <ul>
+        <li>Конкретність — не «хороша команда», а «сертифіковані лісівники з 10+ р. досвіду»</li>
+        <li>Вимірюваність — числові показники</li>
+        <li>Дієвість — кожен пункт = потенційна ініціатива</li>
+        <li>Релевантність — пов'язаність зі стратегічними цілями</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9: Deloitte -->
+<div class="slide slide-content slide-white" id="slide-9">
+  <h2>Підхід Deloitte: цифровий SWOT</h2>
+  <div class="grid-3">
+    <div class="card">
+      <h4>Data Analytics</h4>
+      <p>Використання великих даних для об'єктивного визначення сильних та слабких сторін</p>
+    </div>
+    <div class="card">
+      <h4>Scenario Planning</h4>
+      <p>Побудова кількох сценаріїв для кожної можливості та загрози</p>
+    </div>
+    <div class="card">
+      <h4>Digital Twin</h4>
+      <p>Моделювання впливу факторів на підприємство через цифрові двійники</p>
+    </div>
+  </div>
+  <div class="highlight-box" style="margin-top: 24px;">
+    <h4>Deloitte для лісогосподарства</h4>
+    <p>Супутникові дані, дрони, IoT-сенсори — все це джерела об'єктивної інформації для SWOT-аналізу лісогосподарських підприємств замість суб'єктивних оцінок.</p>
+  </div>
+</div>
+
+<!-- SLIDE 10: SWOT для лісгоспу — контекст -->
+<div class="slide slide-section" id="slide-10">
+  <span class="badge">Специфіка</span>
+  <h2>SWOT для лісогосподарства</h2>
+  <p>Особливості галузі, що впливають на аналіз</p>
+</div>
+
+<!-- SLIDE 11: Особливості -->
+<div class="slide slide-content" id="slide-11">
+  <h2>Специфіка лісогосподарської галузі</h2>
+  <div class="grid-4">
+    <div class="card">
+      <h4>Довгий цикл</h4>
+      <p>Від посадки до рубки — 60-120 років. Стратегічне планування на десятиліття</p>
+    </div>
+    <div class="card">
+      <h4>Природний ресурс</h4>
+      <p>Залежність від клімату, хвороб, шкідників, пожеж</p>
+    </div>
+    <div class="card">
+      <h4>Регуляторне середовище</h4>
+      <p>Жорстке законодавство, ліцензування, екологічні обмеження</p>
+    </div>
+    <div class="card">
+      <h4>Багатофункціональність</h4>
+      <p>Ліс = деревина + рекреація + екосистемні послуги + біорізноманіття</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 12: Повна SWOT-матриця -->
+<div class="slide slide-content slide-white" id="slide-12">
+  <h2>SWOT лісогосподарського підприємства</h2>
+  <div class="swot-matrix">
+    <div class="swot-cell swot-s">
+      <h4>Сильні сторони</h4>
+      <ul>
+        <li>Наявність лісового фонду</li>
+        <li>Кваліфікований персонал</li>
+        <li>Власна техніка та інфраструктура</li>
+        <li>Досвід лісовідновлення</li>
+        <li>Державна підтримка</li>
+        <li>Стабільний попит на деревину</li>
+      </ul>
+    </div>
+    <div class="swot-cell swot-w">
+      <h4>Слабкі сторони</h4>
+      <ul>
+        <li>Застаріле обладнання</li>
+        <li>Низька продуктивність праці</li>
+        <li>Слабка цифровізація</li>
+        <li>Обмежений маркетинг</li>
+        <li>Бюрократія та повільні процеси</li>
+        <li>Сезонність робіт</li>
+      </ul>
+    </div>
+    <div class="swot-cell swot-o">
+      <h4>Можливості</h4>
+      <ul>
+        <li>Вуглецеві кредити та ESG</li>
+        <li>Екотуризм та рекреація</li>
+        <li>Біоенергетика та біомаса</li>
+        <li>Глибока переробка деревини</li>
+        <li>Міжнародні гранти</li>
+        <li>FSC/PEFC сертифікація</li>
+      </ul>
+    </div>
+    <div class="swot-cell swot-t">
+      <h4>Загрози</h4>
+      <ul>
+        <li>Зміна клімату та пожежі</li>
+        <li>Нелегальні рубки</li>
+        <li>Посилення екологічних обмежень</li>
+        <li>Конкуренція імпортної деревини</li>
+        <li>Зменшення лісового фонду</li>
+        <li>Кадровий голод</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 13: Деталізація S -->
+<div class="slide slide-content" id="slide-13">
+  <h2>Сильні сторони: деталізація</h2>
+  <table>
+    <tr><th>Фактор</th><th>Індикатор</th><th>Як оцінити</th></tr>
+    <tr><td>Лісовий фонд</td><td>Площа, породний склад, вікова структура</td><td>Дані лісовпорядкування</td></tr>
+    <tr><td>Персонал</td><td>Кваліфікація, досвід, сертифікати</td><td>Кадровий аудит</td></tr>
+    <tr><td>Техніка</td><td>Одиниць техніки, рік випуску, продуктивність</td><td>Інвентаризація</td></tr>
+    <tr><td>Лісовідновлення</td><td>Площа посадок/рік, приживлюваність</td><td>Звіти підприємства</td></tr>
+    <tr><td>Попит</td><td>Обсяг реалізації, ціна, контракти</td><td>Фінансова звітність</td></tr>
+  </table>
+</div>
+
+<!-- SLIDE 14: Деталізація W -->
+<div class="slide slide-content slide-white" id="slide-14">
+  <h2>Слабкі сторони: деталізація</h2>
+  <table>
+    <tr><th>Фактор</th><th>Проблема</th><th>Наслідки</th></tr>
+    <tr><td>Обладнання</td><td>Середній вік техніки > 15 років</td><td>Простої, висока собівартість</td></tr>
+    <tr><td>Продуктивність</td><td>В 3-5 разів нижча за ЄС</td><td>Низька рентабельність</td></tr>
+    <tr><td>Цифровізація</td><td>Ручний облік, відсутність ГІС</td><td>Неточні дані, повільні рішення</td></tr>
+    <tr><td>Маркетинг</td><td>Відсутність стратегії збуту</td><td>Залежність від посередників</td></tr>
+    <tr><td>Сезонність</td><td>Нерівномірне навантаження</td><td>Неефективне використання ресурсів</td></tr>
+  </table>
+</div>
+
+<!-- SLIDE 15: Деталізація O -->
+<div class="slide slide-content" id="slide-15">
+  <h2>Можливості: деталізація</h2>
+  <div class="grid-3">
+    <div class="card" style="border-top: 4px solid var(--o-color);">
+      <h4>Вуглецеві кредити</h4>
+      <p>Ліси як карбонові пастки. Ринок вуглецевих квот зростає на 30%/рік. Лісгосп може монетизувати екосистемні послуги.</p>
+    </div>
+    <div class="card" style="border-top: 4px solid var(--o-color);">
+      <h4>Екотуризм</h4>
+      <p>Розвиток рекреаційних зон, екостежок, кемпінгів. Зростання попиту на nature-based відпочинок після пандемії.</p>
+    </div>
+    <div class="card" style="border-top: 4px solid var(--o-color);">
+      <h4>Біоенергетика</h4>
+      <p>Виробництво пелет та брикетів з відходів лісозаготівлі. Європейський попит на біопаливо зростає.</p>
+    </div>
+  </div>
+  <div class="grid-3" style="margin-top: 20px;">
+    <div class="card" style="border-top: 4px solid var(--o-color);">
+      <h4>Глибока переробка</h4>
+      <p>Від круглого лісу до готової продукції: меблі, палети, CLT-панелі. Додана вартість x3-x10.</p>
+    </div>
+    <div class="card" style="border-top: 4px solid var(--o-color);">
+      <h4>FSC сертифікація</h4>
+      <p>Доступ до преміальних ринків ЄС. Підвищення ціни на 15-25% для сертифікованої деревини.</p>
+    </div>
+    <div class="card" style="border-top: 4px solid var(--o-color);">
+      <h4>Міжнародні програми</h4>
+      <p>Гранти ЄС, GIZ, USAID на модернізацію, лісовідновлення, кліматичну адаптацію.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 16: Деталізація T -->
+<div class="slide slide-content slide-white" id="slide-16">
+  <h2>Загрози: деталізація</h2>
+  <div class="grid-3">
+    <div class="card" style="border-top: 4px solid var(--t-color);">
+      <h4>Зміна клімату</h4>
+      <p>Збільшення пожеж на 40% за 10 років. Поширення шкідників у нові зони. Посухи та зміна породного складу.</p>
+    </div>
+    <div class="card" style="border-top: 4px solid var(--t-color);">
+      <h4>Нелегальні рубки</h4>
+      <p>Втрати до 10-15% лісового фонду. Знищення молодняків. Екологічна шкода та репутаційні ризики.</p>
+    </div>
+    <div class="card" style="border-top: 4px solid var(--t-color);">
+      <h4>Регуляторний тиск</h4>
+      <p>Мораторій на експорт лісу-кругляку. Посилення екологічних вимог. Зміни в законодавстві.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 17: Ітераційний пошук -->
+<div class="slide slide-section" id="slide-17">
+  <span class="badge">Методика</span>
+  <h2>Ітераційний пошук інформації</h2>
+  <p>Як системно збирати дані для SWOT-аналізу</p>
+</div>
+
+<!-- SLIDE 18: Алгоритм пошуку -->
+<div class="slide slide-content" id="slide-18">
+  <h2>Алгоритм ітераційного пошуку</h2>
+  <div class="flow-row" style="margin-bottom: 24px;">
+    <div class="flow-step">
+      <div class="step-num">1</div>
+      <p>Визначити<br>що шукаємо</p>
+    </div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">
+      <div class="step-num">2</div>
+      <p>Обрати<br>джерела</p>
+    </div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">
+      <div class="step-num">3</div>
+      <p>Зібрати<br>первинні дані</p>
+    </div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">
+      <div class="step-num">4</div>
+      <p>Оцінити<br>повноту</p>
+    </div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">
+      <div class="step-num">5</div>
+      <p>Уточнити<br>та доповнити</p>
+    </div>
+  </div>
+  <p style="margin-bottom: 16px;">Кожна ітерація уточнює картину. Типово потрібно 3-5 ітерацій для повноцінного SWOT.</p>
+  <div class="highlight-box">
+    <h4>Правило трьох джерел</h4>
+    <p>Кожен фактор SWOT має бути підтверджений мінімум трьома незалежними джерелами. Це підвищує об'єктивність та знижує вплив упереджень.</p>
+  </div>
+</div>
+
+<!-- SLIDE 19: Джерела для SWOT -->
+<div class="slide slide-content slide-white" id="slide-19">
+  <h2>Джерела даних для SWOT лісгоспу</h2>
+  <div class="grid-4">
+    <div class="card">
+      <h4>Внутрішні джерела</h4>
+      <ul style="list-style: none; padding: 0; font-size: 0.85rem;">
+        <li>• Фінансова звітність</li>
+        <li>• Дані лісовпорядкування</li>
+        <li>• Кадрові показники</li>
+        <li>• Технічний паспорт</li>
+        <li>• Плани рубок</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Державні джерела</h4>
+      <ul style="list-style: none; padding: 0; font-size: 0.85rem;">
+        <li>• Держлісагентство</li>
+        <li>• Держстат</li>
+        <li>• ProZorro</li>
+        <li>• Лісовий кадастр</li>
+        <li>• Екологічні звіти</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Ринкові джерела</h4>
+      <ul style="list-style: none; padding: 0; font-size: 0.85rem;">
+        <li>• Біржові ціни деревини</li>
+        <li>• Галузеві огляди</li>
+        <li>• Дані конкурентів</li>
+        <li>• Експортна статистика</li>
+        <li>• Тренди будівельного ринку</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Зовнішні джерела</h4>
+      <ul style="list-style: none; padding: 0; font-size: 0.85rem;">
+        <li>• FAO / Eurostat</li>
+        <li>• Звіти WWF, FSC</li>
+        <li>• Кліматичні моделі</li>
+        <li>• Супутникові дані</li>
+        <li>• Наукові публікації</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 20: Інтерактивне завдання 1 -->
+<div class="slide slide-content" id="slide-20">
+  <h2>Інтерактивне завдання 1</h2>
+  <div class="task-box">
+    <h4>Завдання: Ітераційний пошук для аналізу сильних сторін (30 хв)</h4>
+    <p><strong>Мета:</strong> Провести 3 ітерації пошуку інформації для визначення сильних сторін конкретного лісгоспу.</p>
+    <ol>
+      <li><strong>Ітерація 1 (10 хв):</strong> Відкрийте ЄДР/YouControl. Знайдіть обране лісогосподарське підприємство. Зафіксуйте: рік створення, кількість працівників, основні КВЕД, фінансові показники.</li>
+      <li><strong>Ітерація 2 (10 хв):</strong> Знайдіть це підприємство у ProZorro. Проаналізуйте: кількість тендерів, суми контрактів, типи послуг. Що це говорить про сильні сторони?</li>
+      <li><strong>Ітерація 3 (10 хв):</strong> Пошукайте підприємство у новинах, на сайті Держлісагентства. Чи є FSC-сертифікат? Інвестиційні проєкти? Нагороди?</li>
+    </ol>
+    <p style="margin-top: 12px;"><strong>Результат:</strong> Список з 5-7 підтверджених сильних сторін із посиланнями на джерела.</p>
+  </div>
+</div>
+
+<!-- SLIDE 21: Завдання для обговорення -->
+<div class="slide slide-content slide-white" id="slide-21">
+  <h2>Обговорення в групах</h2>
+  <div class="discussion-box">
+    <h4>Дискусія: Що робить лісгосп сильним? (15 хв)</h4>
+    <p>Розділіться на групи по 3-4 особи. Обговоріть:</p>
+    <ol style="padding-left: 24px;">
+      <li>Які сильні сторони знайшла ваша група?</li>
+      <li>Які джерела виявились найкориснішими?</li>
+      <li>Яка інформація була недоступна і чому?</li>
+      <li>Як відрізняються сильні сторони державних та приватних лісгоспів?</li>
+      <li>Чи можна кількісно виміряти кожну сильну сторону?</li>
+    </ol>
+  </div>
+  <div class="quote-block" style="margin-top: 16px;">
+    <p>«Сильна сторона, яку ви не можете виміряти — це лише припущення»</p>
+    <div class="author">— Принцип Bain & Company</div>
+  </div>
+</div>
+
+<!-- SLIDE 22: Завдання 2 — Слабкі сторони -->
+<div class="slide slide-content" id="slide-22">
+  <h2>Інтерактивне завдання 2</h2>
+  <div class="task-box">
+    <h4>Завдання: Визначення слабких сторін (30 хв)</h4>
+    <p><strong>Мета:</strong> Ідентифікувати та верифікувати слабкі сторони підприємства.</p>
+    <ol>
+      <li><strong>Крок 1:</strong> Проаналізуйте фінансову звітність (e-data, YouControl). Знайдіть: збиткові роки, зростання собівартості, зниження рентабельності.</li>
+      <li><strong>Крок 2:</strong> Порівняйте з конкурентами. Зробіть таблицю: ваше підприємство vs. 2 аналогічних. Де ваше відстає?</li>
+      <li><strong>Крок 3:</strong> Знайдіть публікації/новини про проблеми підприємства: скарги, перевірки, штрафи, екологічні інциденти.</li>
+      <li><strong>Крок 4:</strong> Визначте 5 слабких сторін. Для кожної вкажіть: джерело даних, наскільки критично (1-5), чи можна виправити (так/ні).</li>
+    </ol>
+  </div>
+  <div class="discussion-box" style="margin-top: 16px;">
+    <h4>Питання для рефлексії</h4>
+    <p>Чому організації часто не визнають свої слабкі сторони? Як подолати це упередження при проведенні SWOT?</p>
+  </div>
+</div>
+
+<!-- SLIDE 23: Section заняття 2 -->
+<div class="slide slide-section" id="slide-23">
+  <span class="badge">Заняття 2</span>
+  <h2>Поглиблений SWOT та практикум</h2>
+  <p>Від аналізу до стратегічних рішень</p>
+</div>
+
+<!-- SLIDE 24: TOWS матриця -->
+<div class="slide slide-content" id="slide-24">
+  <h2>TOWS-матриця: від аналізу до стратегії</h2>
+  <p style="margin-bottom: 20px;">Heinz Weihrich (1982) — інструмент перетворення SWOT у конкретні стратегії</p>
+  <div class="grid-4">
+    <div class="card" style="border-top: 4px solid var(--s-color);">
+      <h4>SO-стратегії</h4>
+      <p><em>Сильні сторони + Можливості</em></p>
+      <p>Використати сильні сторони для реалізації можливостей. Наприклад: досвід лісовідновлення → вуглецеві кредити</p>
+    </div>
+    <div class="card" style="border-top: 4px solid var(--w-color);">
+      <h4>WO-стратегії</h4>
+      <p><em>Слабкі сторони + Можливості</em></p>
+      <p>Подолати слабкості через можливості. Наприклад: гранти ЄС → модернізація обладнання</p>
+    </div>
+    <div class="card" style="border-top: 4px solid var(--o-color);">
+      <h4>ST-стратегії</h4>
+      <p><em>Сильні сторони + Загрози</em></p>
+      <p>Використати сильні сторони для протидії загрозам. Наприклад: кваліфікований персонал → боротьба з пожежами</p>
+    </div>
+    <div class="card" style="border-top: 4px solid var(--t-color);">
+      <h4>WT-стратегії</h4>
+      <p><em>Слабкі сторони + Загрози</em></p>
+      <p>Мінімізувати слабкості та уникнути загроз. Наприклад: цифровізація → моніторинг нелегальних рубок</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 25: Зважений SWOT -->
+<div class="slide slide-content slide-white" id="slide-25">
+  <h2>Зважений SWOT-аналіз</h2>
+  <p style="margin-bottom: 20px;">Кількісна оцінка кожного фактора для пріоритизації</p>
+  <table>
+    <tr><th>Фактор (Сильні сторони)</th><th>Вага (0-1)</th><th>Оцінка (1-5)</th><th>Зважена оцінка</th></tr>
+    <tr><td>Лісовий фонд (площа, якість)</td><td>0.25</td><td>4</td><td>1.00</td></tr>
+    <tr><td>Кваліфікований персонал</td><td>0.20</td><td>3</td><td>0.60</td></tr>
+    <tr><td>Власна техніка</td><td>0.15</td><td>2</td><td>0.30</td></tr>
+    <tr><td>Досвід лісовідновлення</td><td>0.20</td><td>4</td><td>0.80</td></tr>
+    <tr><td>Стабільний попит</td><td>0.20</td><td>3</td><td>0.60</td></tr>
+    <tr style="font-weight: 600;"><td>РАЗОМ</td><td>1.00</td><td>—</td><td>3.30</td></tr>
+  </table>
+  <p style="margin-top: 16px; font-size: 0.9rem; color: var(--text-secondary);">Аналогічно зважується кожний квадрант. Сумарний бал показує загальну позицію підприємства.</p>
+</div>
+
+<!-- SLIDE 26: Матриця IFE / EFE -->
+<div class="slide slide-content" id="slide-26">
+  <h2>Матриці IFE та EFE</h2>
+  <div class="two-col">
+    <div class="col">
+      <h3>IFE — Internal Factor Evaluation</h3>
+      <p>Оцінка внутрішніх факторів:</p>
+      <ul>
+        <li>Об'єднує S та W</li>
+        <li>Вага кожного фактора: 0.0 - 1.0</li>
+        <li>Оцінка: 1 (слабкість) — 4 (сила)</li>
+        <li>Сума > 2.5 — сильна позиція</li>
+        <li>Сума < 2.5 — слабка позиція</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>EFE — External Factor Evaluation</h3>
+      <p>Оцінка зовнішніх факторів:</p>
+      <ul>
+        <li>Об'єднує O та T</li>
+        <li>Вага кожного фактора: 0.0 - 1.0</li>
+        <li>Оцінка: 1-4 (здатність реагувати)</li>
+        <li>Сума > 2.5 — добре реагує</li>
+        <li>Сума < 2.5 — погано реагує</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 27: Помилки SWOT -->
+<div class="slide slide-content slide-white" id="slide-27">
+  <h2>Типові помилки SWOT-аналізу</h2>
+  <div class="grid-3">
+    <div class="card" style="border-left: 4px solid var(--t-color);">
+      <h4>Розмитість</h4>
+      <p>«Хороший менеджмент» — замість конкретних показників ефективності управління</p>
+    </div>
+    <div class="card" style="border-left: 4px solid var(--t-color);">
+      <h4>Плутанина внутрішнє/зовнішнє</h4>
+      <p>Зміна клімату — це загроза (T), а не слабкість (W). Перевіряйте класифікацію.</p>
+    </div>
+    <div class="card" style="border-left: 4px solid var(--t-color);">
+      <h4>Відсутність пріоритетів</h4>
+      <p>Список із 30 факторів без зваження — марний. Фокус на 5-7 ключових у кожному квадранті.</p>
+    </div>
+    <div class="card" style="border-left: 4px solid var(--t-color);">
+      <h4>Суб'єктивність</h4>
+      <p>Оцінка лише менеджментом, без даних. Потрібна тріангуляція джерел.</p>
+    </div>
+    <div class="card" style="border-left: 4px solid var(--t-color);">
+      <h4>Статичність</h4>
+      <p>Зроблений один раз і забутий. SWOT потребує щоквартального оновлення.</p>
+    </div>
+    <div class="card" style="border-left: 4px solid var(--t-color);">
+      <h4>Відсутність дій</h4>
+      <p>Аналіз заради аналізу. Кожен фактор має вести до конкретної стратегічної ініціативи.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 28: Інтерактивне завдання 3 -->
+<div class="slide slide-content" id="slide-28">
+  <h2>Інтерактивне завдання 3</h2>
+  <div class="task-box">
+    <h4>Завдання: Повний SWOT-аналіз підприємства (45 хв)</h4>
+    <p><strong>Групова робота (4-5 осіб).</strong> Оберіть одне з лісогосподарських підприємств:</p>
+    <ol>
+      <li><strong>Фаза 1 — Збір даних (15 хв):</strong> Розподіліть ролі: 1 особа — S, 1 — W, 1 — O, 1 — T. Кожен шукає 5-7 факторів з мінімум 2 джерел.</li>
+      <li><strong>Фаза 2 — Консолідація (10 хв):</strong> Зберіться разом. Обговоріть, видаліть дублікати, класифікуйте правильно (внутрішнє vs зовнішнє).</li>
+      <li><strong>Фаза 3 — Зваження (10 хв):</strong> Присвойте вагу (0-1) та оцінку (1-5) кожному фактору. Порахуйте IFE та EFE.</li>
+      <li><strong>Фаза 4 — TOWS-стратегії (10 хв):</strong> Сформулюйте по 2 стратегії для кожного квадранту TOWS (SO, WO, ST, WT).</li>
+    </ol>
+    <p style="margin-top: 12px;"><strong>Формат результату:</strong> Заповнена SWOT-матриця + TOWS + таблиця зваження (IFE/EFE).</p>
+  </div>
+</div>
+
+<!-- SLIDE 29: Шаблон для роботи -->
+<div class="slide slide-content slide-white" id="slide-29">
+  <h2>Шаблон: таблиця для зваженого SWOT</h2>
+  <p style="margin-bottom: 16px;">Заповніть цю таблицю для кожного квадранту (S, W, O, T):</p>
+  <table>
+    <tr><th>#</th><th>Фактор</th><th>Джерело</th><th>Вага (0-1)</th><th>Оцінка (1-5)</th><th>Зважена</th></tr>
+    <tr><td>1</td><td style="color: #999;">_______________</td><td style="color: #999;">_______________</td><td></td><td></td><td></td></tr>
+    <tr><td>2</td><td style="color: #999;">_______________</td><td style="color: #999;">_______________</td><td></td><td></td><td></td></tr>
+    <tr><td>3</td><td style="color: #999;">_______________</td><td style="color: #999;">_______________</td><td></td><td></td><td></td></tr>
+    <tr><td>4</td><td style="color: #999;">_______________</td><td style="color: #999;">_______________</td><td></td><td></td><td></td></tr>
+    <tr><td>5</td><td style="color: #999;">_______________</td><td style="color: #999;">_______________</td><td></td><td></td><td></td></tr>
+    <tr style="font-weight: 600;"><td></td><td>РАЗОМ</td><td></td><td>1.00</td><td>—</td><td></td></tr>
+  </table>
+  <p style="margin-top: 16px; font-size: 0.9rem;">Пам'ятка: сума ваг у кожному квадранті = 1.0. Оцінка відображає значущість фактора для підприємства.</p>
+</div>
+
+<!-- SLIDE 30: Дискусія по W -->
+<div class="slide slide-content" id="slide-30">
+  <h2>Дискусія: Слабкі сторони лісгоспів</h2>
+  <div class="discussion-box">
+    <h4>Питання для обговорення (20 хв)</h4>
+    <ol style="padding-left: 24px;">
+      <li>Які слабкі сторони є спільними для більшості лісгоспів України? Чому?</li>
+      <li>Як пов'язані слабкі сторони між собою? (Наприклад: застаріле обладнання → низька продуктивність → низька зарплата → кадровий дефіцит)</li>
+      <li>Які слабкі сторони можна виправити протягом 1 року? А які потребують 5+ років?</li>
+      <li>Підхід McKinsey: як 7S Framework допомагає глибше зрозуміти слабкості?</li>
+      <li>Як слабкі сторони одного підприємства можуть бути можливістю для іншого?</li>
+    </ol>
+  </div>
+</div>
+
+<!-- SLIDE 31: Завдання пошук O/T -->
+<div class="slide slide-content slide-white" id="slide-31">
+  <h2>Інтерактивне завдання 4</h2>
+  <div class="task-box">
+    <h4>Завдання: Ітераційний пошук можливостей та загроз (25 хв)</h4>
+    <p><strong>Мета:</strong> Визначити зовнішні фактори, що впливають на лісогосподарську галузь.</p>
+    <ol>
+      <li><strong>Ітерація 1 — Макросередовище (8 хв):</strong> PESTEL-аналіз. Знайдіть по 1 фактору для кожної категорії: Political, Economic, Social, Technological, Environmental, Legal.</li>
+      <li><strong>Ітерація 2 — Галузеве середовище (8 хв):</strong> Аналіз 5 сил Портера для лісогосподарства. Які сили найсильніші? Чому?</li>
+      <li><strong>Ітерація 3 — Конкретизація (9 хв):</strong> Для 3 найважливіших можливостей і 3 загроз знайдіть кількісні дані (цифри, статистику, прогнози).</li>
+    </ol>
+    <p style="margin-top: 12px;"><strong>Підказка:</strong> Використовуйте FAO, Eurostat, Держстат, звіти WWF та Transparency International.</p>
+  </div>
+</div>
+
+<!-- SLIDE 32: Кейс-стаді -->
+<div class="slide slide-content" id="slide-32">
+  <h2>Кейс-стаді: порівняння двох підприємств</h2>
+  <div class="two-col">
+    <div class="col">
+      <h3>Підприємство А — Традиційне</h3>
+      <ul>
+        <li>Державна форма власності</li>
+        <li>Площа: 45 000 га</li>
+        <li>Працівників: 350</li>
+        <li>Основна діяльність: лісозаготівля</li>
+        <li>Техніка: 60% застаріла</li>
+        <li>Сертифікація: відсутня</li>
+        <li>Рентабельність: 3-5%</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>Підприємство Б — Інноваційне</h3>
+      <ul>
+        <li>Комунальна форма власності</li>
+        <li>Площа: 28 000 га</li>
+        <li>Працівників: 180</li>
+        <li>Діяльність: лісозаготівля + переробка + екотуризм</li>
+        <li>Техніка: 80% сучасна</li>
+        <li>FSC-сертифікація: є</li>
+        <li>Рентабельність: 12-15%</li>
+      </ul>
+    </div>
+  </div>
+  <div class="discussion-box" style="margin-top: 16px;">
+    <h4>Завдання</h4>
+    <p>Складіть порівняльний SWOT для обох підприємств. Що може запозичити А у Б? Які ризики має Б, яких не має А?</p>
+  </div>
+</div>
+
+<!-- SLIDE 33: Стратегічні рекомендації -->
+<div class="slide slide-content slide-white" id="slide-33">
+  <h2>Від SWOT до стратегічних рекомендацій</h2>
+  <div class="flow-row" style="margin-bottom: 24px;">
+    <div class="flow-step" style="min-width: 150px;">
+      <div class="step-num">1</div>
+      <p>SWOT<br><em>Аналіз</em></p>
+    </div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step" style="min-width: 150px;">
+      <div class="step-num">2</div>
+      <p>TOWS<br><em>Стратегії</em></p>
+    </div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step" style="min-width: 150px;">
+      <div class="step-num">3</div>
+      <p>Пріоритизація<br><em>Вплив × зусилля</em></p>
+    </div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step" style="min-width: 150px;">
+      <div class="step-num">4</div>
+      <p>Action Plan<br><em>Хто, що, коли</em></p>
+    </div>
+  </div>
+  <div class="highlight-box">
+    <h4>Матриця пріоритизації</h4>
+    <p>Використовуйте матрицю «Вплив × Складність реалізації» для вибору стратегічних ініціатив. Починайте з Quick Wins: високий вплив + низька складність.</p>
+  </div>
+</div>
+
+<!-- SLIDE 34: Завдання 5 — Презентація -->
+<div class="slide slide-content" id="slide-34">
+  <h2>Інтерактивне завдання 5</h2>
+  <div class="task-box">
+    <h4>Фінальне завдання: Презентація SWOT-аналізу (30 хв)</h4>
+    <p><strong>Підготовка та захист результатів групової роботи.</strong></p>
+    <ol>
+      <li><strong>Підготовка (15 хв):</strong>
+        <ul style="list-style: disc; padding-left: 20px;">
+          <li>Оформіть SWOT-матрицю на великому аркуші / в Google Slides</li>
+          <li>Підготуйте 3 ключових стратегічних рекомендації</li>
+          <li>Визначте спікера та роздайте питання для Q&A</li>
+        </ul>
+      </li>
+      <li><strong>Презентація (5 хв / група):</strong>
+        <ul style="list-style: disc; padding-left: 20px;">
+          <li>Яке підприємство аналізували?</li>
+          <li>Топ-3 сильні та слабкі сторони (з доказами)</li>
+          <li>Найважливіша можливість та загроза</li>
+          <li>Пропоновані стратегії (TOWS)</li>
+        </ul>
+      </li>
+      <li><strong>Q&A (5 хв / група):</strong> Інші групи ставлять питання та дають зворотний зв'язок.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- SLIDE 35: Критерії оцінки -->
+<div class="slide slide-content slide-white" id="slide-35">
+  <h2>Критерії оцінки SWOT-аналізу</h2>
+  <table>
+    <tr><th>Критерій</th><th>Опис</th><th>Бали</th></tr>
+    <tr><td>Повнота</td><td>Всі 4 квадранти заповнені (мін. 5 факторів кожний)</td><td>0-20</td></tr>
+    <tr><td>Конкретність</td><td>Фактори конкретні та вимірювані (не загальні фрази)</td><td>0-20</td></tr>
+    <tr><td>Джерела</td><td>Кожен фактор підтверджений джерелом</td><td>0-20</td></tr>
+    <tr><td>Зваження</td><td>Коректне зваження, IFE/EFE пораховані</td><td>0-15</td></tr>
+    <tr><td>TOWS-стратегії</td><td>Логічні стратегії для кожного квадранту</td><td>0-15</td></tr>
+    <tr><td>Презентація</td><td>Чітке, структуроване представлення</td><td>0-10</td></tr>
+    <tr style="font-weight: 600;"><td>РАЗОМ</td><td></td><td>100</td></tr>
+  </table>
+</div>
+
+<!-- SLIDE 36: Підсумкова дискусія -->
+<div class="slide slide-content" id="slide-36">
+  <h2>Підсумкова дискусія</h2>
+  <div class="discussion-box">
+    <h4>Рефлексія: уроки двох занять (15 хв)</h4>
+    <ol style="padding-left: 24px;">
+      <li>Яким був ваш найбільший «інсайт» під час проведення SWOT-аналізу?</li>
+      <li>Який підхід (McKinsey, BCG, Bain, Deloitte) здався вам найпрактичнішим? Чому?</li>
+      <li>Як ви плануєте використовувати SWOT у своїй майбутній роботі?</li>
+      <li>Які дані найскладніше було знайти? Як це вплинуло на якість аналізу?</li>
+      <li>Якби ви були директором цього лісгоспу — яку одну стратегічну зміну ви б впровадили першою?</li>
+    </ol>
+  </div>
+</div>
+
+<!-- SLIDE 37: Рекомендовані ресурси -->
+<div class="slide slide-content slide-white" id="slide-37">
+  <h2>Рекомендовані ресурси</h2>
+  <div class="grid-3">
+    <div class="card">
+      <h4>Книги</h4>
+      <ul style="list-style: none; padding: 0; font-size: 0.85rem;">
+        <li>• «Competitive Strategy» — M. Porter</li>
+        <li>• «Good Strategy Bad Strategy» — R. Rumelt</li>
+        <li>• «Blue Ocean Strategy» — Kim, Mauborgne</li>
+        <li>• «The McKinsey Way» — E. Rasiel</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Онлайн-ресурси</h4>
+      <ul style="list-style: none; padding: 0; font-size: 0.85rem;">
+        <li>• Harvard Business Review</li>
+        <li>• McKinsey Quarterly</li>
+        <li>• BCG Henderson Institute</li>
+        <li>• FAO Forestry Reports</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Українські джерела</h4>
+      <ul style="list-style: none; padding: 0; font-size: 0.85rem;">
+        <li>• Держлісагентство України</li>
+        <li>• Журнал «Лісівництво і агролісомеліорація»</li>
+        <li>• НДІ лісового господарства</li>
+        <li>• VoxUkraine (аналітика)</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 38: Фінальний -->
+<div class="slide slide-title" id="slide-38">
+  <h1>Успіхів у стратегічному аналізі!</h1>
+  <p>SWOT — це початок стратегічного мислення, а не кінець.</p>
+  <p style="margin-top: 32px; opacity: 0.6; font-size: 0.95rem;">Практикум з SWOT-аналізу лісогосподарських підприємств — 2026</p>
+</div>
+
+</div>
+
+<!-- Navigation -->
+<div class="nav">
+  <button onclick="prevSlide()" title="Попередній">&#8249;</button>
+  <button onclick="nextSlide()" title="Наступний">&#8250;</button>
+</div>
+<div class="slide-counter" id="slideCounter">1 / 38</div>
+
+<script>
+  let currentSlide = 1;
+  const totalSlides = 38;
+
+  function showSlide(n) {
+    if (n < 1 || n > totalSlides) return;
+    document.querySelector('.slide.active').classList.remove('active');
+    currentSlide = n;
+    document.getElementById('slide-' + n).classList.add('active');
+    document.getElementById('slideCounter').textContent = n + ' / ' + totalSlides;
+    document.getElementById('progressBar').style.width = (n / totalSlides * 100) + '%';
+  }
+
+  function nextSlide() { showSlide(currentSlide + 1); }
+  function prevSlide() { showSlide(currentSlide - 1); }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft' || e.key === 'Backspace') { e.preventDefault(); prevSlide(); }
+    if (e.key === 'Home') { e.preventDefault(); showSlide(1); }
+    if (e.key === 'End') { e.preventDefault(); showSlide(totalSlides); }
+  });
+
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) { diff > 0 ? nextSlide() : prevSlide(); }
+  });
+</script>
+</body>
+</html>
